@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>祝福红包 · 恭喜发财，大吉大利</title>
+  <meta name="description" content="收到一个神秘祝福红包，点击拆开查看惊喜" />
+  <meta property="og:title" content="给你发了一个祝福红包" />
+  <meta property="og:description" content="恭喜发财，大吉大利，点击拆开查看" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='4' width='48' height='56' rx='8' fill='%23E35543'/%3E%3Cpath d='M8 18 Q32 34 56 18 L56 12 Q56 4 48 4 L16 4 Q8 4 8 12 Z' fill='%23EE6352'/%3E%3Cpath d='M8 18 Q32 34 56 18' fill='none' stroke='%23F6D389' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='25' r='10' fill='%23F4CE82'/%3E%3Ctext x='32' y='29' font-size='11' text-anchor='middle' fill='%236B3F0F' font-family='serif' font-weight='bold'%3E開%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ================= 1. 沉浸式拆红包整蛊层（分享链接直达 / 预览模式） ================= -->
+  <section id="prankStage" class="prank-stage hidden" aria-label="拆红包互动界面">
+    <!-- 模拟聊天背景衬底，增强沉浸感 -->
+    <div class="fake-chat-backdrop" aria-hidden="true">
+      <div class="fake-chat-topbar">
+        <span class="back-chevron">‹</span>
+        <span id="backdropChatTitle" class="chat-title">好运群 (99+)</span>
+        <span class="more-dots">···</span>
+      </div>
+      <div class="fake-chat-messages">
+        <div class="chat-row left">
+          <div class="chat-avatar">😎</div>
+          <div class="chat-text-bubble">今天有人发福利吗？蹲一个大包！</div>
+        </div>
+        <div class="chat-row left">
+          <div id="backdropAvatar" class="chat-avatar">🧧</div>
+          <div class="chat-rp-bubble">
+            <div class="rp-bubble-top">
+              <div class="rp-mini-icon"><span>¥</span></div>
+              <div class="rp-bubble-texts">
+                <div id="backdropWish" class="rp-bubble-wish">恭喜发财，大吉大利</div>
+                <div class="rp-bubble-status">点击领取红包</div>
+              </div>
+            </div>
+            <div class="rp-bubble-foot">祝福红包</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 半透明暗色弹窗遮罩 -->
+    <div class="rp-overlay">
+      <!-- 未拆开的红包弹窗 -->
+      <div id="rpEnvelope" class="rp-envelope">
+        <button id="closePreviewBtn" class="rp-close-btn" type="button" title="返回生成器" aria-label="关闭弹窗">✕</button>
+
+        <div class="rp-top-lid">
+          <div class="rp-sender-row">
+            <span id="envAvatar" class="rp-sender-avatar">🧧</span>
+            <span id="envSender" class="rp-sender-name">神秘好友 发出的红包</span>
+          </div>
+          <h1 id="envWish" class="rp-wish-text">恭喜发财，大吉大利</h1>
+        </div>
+
+        <div class="rp-bottom-body">
+          <div id="dodgeHint" class="rp-dodge-hint"></div>
+          <div class="rp-decor-tagline">好友趣味红包 · 点击开启惊喜</div>
+        </div>
+
+        <!-- 金色“開”字旋转按钮 -->
+        <div id="openBtnWrap" class="rp-open-wrap">
+          <button id="openRpBtn" class="rp-open-btn" type="button" aria-label="拆开红包">
+            <span class="rp-open-ring">
+              <span class="rp-open-char">開</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 拆开后的反转结果页 -->
+      <div id="rpResultView" class="rp-result-view hidden">
+        <div class="res-red-arc">
+          <div class="res-topbar">
+            <button id="resBackBtn" class="res-nav-btn" type="button">‹ 重拆</button>
+            <span class="res-nav-title">红包详情</span>
+            <button id="resMakeBtnTop" class="res-nav-btn" type="button">整蛊工坊</button>
+          </div>
+        </div>
+
+        <div class="res-main-card">
+          <div class="res-sender-line">
+            <span id="resAvatar" class="res-sender-avatar">🧧</span>
+            <span id="resSenderTitle" class="res-sender-title">神秘好友 的红包</span>
+          </div>
+          <p id="resWishSub" class="res-wish-sub">恭喜发财，大吉大利</p>
+
+          <!-- 惊天反转结果核心展示 -->
+          <div class="res-amount-box">
+            <div id="resMainValue" class="res-main-value">V我 50</div>
+            <div id="resSubRoast" class="res-sub-roast">今天疯狂星期四，谁请客谁今年暴富！</div>
+          </div>
+
+          <button id="resGagTrigger" class="res-gag-link" type="button">
+            不服气？点击申请重新分配金额 ›
+          </button>
+        </div>
+
+        <div class="res-divider"></div>
+
+        <!-- 搞笑领取记录 -->
+        <div class="res-records-section">
+          <div class="res-records-header">已领取 4/4 个，共 0.00 元，0.01 秒被抢光</div>
+          <ul id="resRecordList" class="res-record-list"></ul>
+        </div>
+
+        <!-- 底部裂变动作栏 -->
+        <div class="res-footer-actions">
+          <button id="goCreateFromResultBtn" class="btn-primary btn-full" type="button">
+            🎭 我也要整蛊好友（定制专属套路）
+          </button>
+          <div class="res-sub-actions">
+            <button id="replayPrankBtn" class="btn-ghost" type="button">🔄 再拆一次</button>
+            <button id="goMemeFromResultBtn" class="btn-ghost" type="button">🖼️ 生成聊天假红包图</button>
+          </div>
+          <p class="compliance-note">纯属好友趣味整蛊娱乐 · 非真实红包且不涉及任何资金交易</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 飘落表情彩带容器 -->
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ================= 2. 整蛊生成器工坊（创作图片/表情包 & 专属网页链接） ================= -->
+  <main id="studioApp" class="studio-app">
+    <header class="studio-header">
+      <div class="brand-badge">🧧 好友整蛊神器</div>
+      <h1 class="studio-title">微信红包整蛊生成器</h1>
+      <p class="studio-subtitle">支持生成 <strong>聊天假红包反转长图 / 动态变身表情包</strong> 与 <strong>3D旋转拆红包整蛊链接</strong></p>
+    </header>
+
+    <!-- 第一步：一键选剧本 & 自定义文案 -->
+    <section class="studio-card">
+      <div class="card-step-header">
+        <span class="step-pill">STEP 1</span>
+        <h2>选择爆款套路或自定义结局</h2>
+      </div>
+
+      <div id="presetGrid" class="preset-grid" role="listbox" aria-label="整蛊预设剧本"></div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="inputSender">发送人昵称</label>
+          <input id="inputSender" type="text" maxlength="16" placeholder="例如：群主 / 老板 / 财神爷" value="神秘富豪" />
+        </div>
+        <div class="field-group field-small">
+          <label for="inputAvatar">头像符号</label>
+          <input id="inputAvatar" type="text" maxlength="2" placeholder="🧧" value="🧧" />
+        </div>
+        <div class="field-group field-full">
+          <label for="inputWish">红包封面诱饵语（点开前看到的字）</label>
+          <input id="inputWish" type="text" maxlength="22" placeholder="恭喜发财，大吉大利" value="恭喜发财，大吉大利" />
+        </div>
+        <div class="field-group">
+          <label for="inputResult">拆开反转大字 / 金额</label>
+          <input id="inputResult" type="text" maxlength="16" placeholder="例如：¥ 0.00 / V我 50 / 倒欠¥50" value="V我 50" />
+        </div>
+        <div class="field-group">
+          <label for="inputNote">底部搞笑彩蛋弹幕</label>
+          <input id="inputNote" type="text" maxlength="26" placeholder="例如：财神爷撤回了你的暴富机会" value="肯德基老爷爷：疯狂星期四谁请客？" />
+        </div>
+        <div class="field-group field-full">
+          <label for="inputSub">反转吐槽副标题（拆开后暴击文案）</label>
+          <input id="inputSub" type="text" maxlength="38" placeholder="例如：今天疯狂星期四，谁请客谁今年暴富！" value="今天疯狂星期四，谁请客谁今年暴富！" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 第二步：双模式整蛊输出切换 -->
+    <section class="studio-card">
+      <div class="mode-tabs" role="tablist">
+        <button id="tabMemeMode" class="mode-tab active" type="button" role="tab" aria-selected="true">
+          🖼️ 聊天假红包图片 / 表情包
+          <span class="tab-tag">发聊天框直出</span>
+        </button>
+        <button id="tabLinkMode" class="mode-tab" type="button" role="tab" aria-selected="false">
+          🔗 互动拆红包整蛊网页
+          <span class="tab-tag">点“開”旋转反转</span>
+        </button>
+      </div>
+
+      <!-- 模式 A：聊天假红包图片 / 动态表情包生成面板 -->
+      <div id="panelMemeMode" class="mode-panel">
+        <div class="meme-type-bar">
+          <button class="meme-style-btn active" data-style="long" type="button">
+            <strong>📏 缩略图伪装长图</strong>
+            <span>聊天框像真红包，点开大图上下惊天反转</span>
+          </button>
+          <button class="meme-style-btn" data-style="gif" type="button">
+            <strong>✨ 延迟变身 GIF 表情</strong>
+            <span>前2秒静止像红包，突然炸开变整蛊结果</span>
+          </button>
+          <button class="meme-style-btn" data-style="receipt" type="button">
+            <strong>🧾 假拆开结果回执图</strong>
+            <span>高仿拆红包开奖截图，适合群聊直接斗图</span>
+          </button>
+        </div>
+
+        <!-- 细节选项栏 -->
+        <div class="meme-options-row">
+          <div id="themeToggleGroup" class="seg-group">
+            <span class="seg-label">适配聊天底色：</span>
+            <button class="seg-btn active" data-theme="light" type="button">☀️ 微信浅色底</button>
+            <button class="seg-btn" data-theme="dark" type="button">🌙 微信深色底</button>
+          </div>
+          <div id="gifDelayGroup" class="seg-group hidden">
+            <span class="seg-label">变身延迟：</span>
+            <button class="seg-btn active" data-delay="180" type="button">⚡ 1.8秒变脸</button>
+            <button class="seg-btn" data-delay="300" type="button">🎣 3.0秒慢速钓鱼</button>
+          </div>
+        </div>
+
+        <!-- 实时效果预览区：对比“聊天框缩略图视角”与“完整大图” -->
+        <div class="meme-preview-shell">
+          <div id="longCropSimulator" class="crop-simulator">
+            <div class="sim-title">💬 好友在微信聊天框看到的缩略图效果（点开前零破绽）：</div>
+            <div id="simChatWindow" class="sim-chat-window light">
+              <div class="sim-msg-row">
+                <div class="sim-msg-bubble-wrap">
+                  <div class="sim-thumb-viewport">
+                    <img id="simThumbImg" alt="微信缩略图居中裁剪预览" />
+                  </div>
+                </div>
+                <div id="simMyAvatar" class="sim-avatar">🧧</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="output-image-box">
+            <div class="output-header">
+              <span id="outputDimBadge" class="dim-badge">高清长图 750×3000 (1:4 居中裁剪)</span>
+              <span class="wechat-save-tip">📱 微信内直接<strong>长按下方图片</strong>即可发给朋友或存表情</span>
+            </div>
+            <div class="output-img-frame">
+              <img id="generatedMemeImg" alt="生成的微信红包整蛊图片" />
+            </div>
+            <div class="output-actions">
+              <button id="downloadMemeBtn" class="btn-primary" type="button">⬇️ 下载图片 / 表情包到本地</button>
+              <button id="refreshMemeBtn" class="btn-secondary" type="button">🎨 重新渲染图片</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 现成爆款整蛊图包快速取用 -->
+        <div class="ready-pack-box">
+          <div class="ready-pack-head">
+            <h3>🎁 精选现成整蛊图包（长按或点击即可保存直发）</h3>
+            <span>已预置高清长图与自动变脸 GIF 表情包</span>
+          </div>
+          <div class="ready-pack-grid">
+            <a class="pack-item" href="./memes/gif-kfc-v50.gif" download="微信红包整蛊-疯狂星期四动态表情.gif">
+              <img src="./memes/gif-kfc-v50.gif" alt="疯狂星期四动态假红包表情" loading="lazy" />
+              <span>✨ 动态表情：V我50</span>
+            </a>
+            <a class="pack-item" href="./memes/gif-owe-50.gif" download="微信红包整蛊-倒欠50动态表情.gif">
+              <img src="./memes/gif-owe-50.gif" alt="倒欠我50动态假红包表情" loading="lazy" />
+              <span>✨ 动态表情：倒欠我50</span>
+            </a>
+            <a class="pack-item" href="./memes/long-kfc-v50.png" download="微信假红包长图-疯狂星期四.png">
+              <img src="./memes/long-kfc-v50.png" alt="疯狂星期四缩略图伪装长图" loading="lazy" />
+              <span>📏 反转长图：疯狂星期四</span>
+            </a>
+            <a class="pack-item" href="./memes/long-owe-50.png" download="微信假红包长图-倒欠50元.png">
+              <img src="./memes/long-owe-50.png" alt="倒欠50缩略图伪装长图" loading="lazy" />
+              <span>📏 反转长图：倒欠我50</span>
+            </a>
+            <a class="pack-item" href="./memes/long-zero-air.png" download="微信假红包长图-0元空气大奖.png">
+              <img src="./memes/long-zero-air.png" alt="0.00元空气红包反转长图" loading="lazy" />
+              <span>📏 反转长图：¥0.00空气包</span>
+            </a>
+            <a class="pack-item" href="./memes/receipt-dream-100m.png" download="微信红包恶搞回执-精神暴富一个亿.png">
+              <img src="./memes/receipt-dream-100m.png" alt="精神暴富一个亿拆红包图" loading="lazy" />
+              <span>🧾 开奖截图：欢乐豆1亿</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模式 B：互动拆红包网页专属链接生成面板 -->
+      <div id="panelLinkMode" class="mode-panel hidden">
+        <div class="link-config-box">
+          <label class="switch-row" for="toggleDodge">
+            <div class="switch-texts">
+              <strong>🏃 开启“调皮躲闪”加戏模式（可选）</strong>
+              <span>开启后，好友前 3 次点“開”按钮会满屏逃跑，第 4 次才旋转拆开反转结果</span>
+            </div>
+            <input id="toggleDodge" type="checkbox" />
+          </label>
+
+          <div class="preview-cta-banner">
+            <div>
+              <strong>想先自己体验一遍拆开动画？</strong>
+              <p>模拟好友点开链接时的全屏红包弹窗 + 3D 金币旋转拆红包效果</p>
+            </div>
+            <button id="previewInteractiveBtn" class="btn-gold" type="button">🧧 立即模拟拆红包</button>
+          </div>
+
+          <div class="share-result-box">
+            <label for="shareUrlOutput">🔒 专属防剧透加密整蛊链接（参数已编码，链接看不出答案）：</label>
+            <div class="url-copy-row">
+              <input id="shareUrlOutput" type="text" readonly />
+              <button id="copyUrlOnlyBtn" class="btn-secondary" type="button">复制链接</button>
+            </div>
+
+            <label for="shareWechatCopy">💬 微信聊天整蛊话术（带逼真前缀，一键复制直接粘贴到微信群）：</label>
+            <textarea id="shareWechatCopy" rows="3" readonly></textarea>
+
+            <div class="share-btn-group">
+              <button id="copyFullMsgBtn" class="btn-primary" type="button">📋 一键复制微信整蛊话术 + 链接</button>
+              <button id="nativeShareBtn" class="btn-secondary" type="button">📤 调用系统分享</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="studio-footer">
+      <p>💡 <strong>整蛊小贴士：</strong>发「缩略图伪装长图」到微信时，勾选<strong>原图</strong>或直接单张发送，聊天列表会自动截取正中间的红包卡片；发「动态 GIF 表情」可先长按图片选择“发送给朋友”，在聊天框再长按“添加到表情”永久复用！</p>
+      <p class="disclaimer">免责声明：本工具仅供熟人好友间趣味娱乐整蛊使用，不收集任何信息，不涉及任何真实支付或资金往来，请勿用于不当用途。</p>
+    </footer>
+  </main>
+
+  <!-- 轻提示 Toast -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script src="./gif-encoder.js"></script>
+  <script src="./meme-renderer.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
